@@ -1,0 +1,100 @@
+package com.converter.model;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.converter.exception.cashException;
+import com.google.gson.FieldNamingPolicy;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+public class converter {
+
+    private String url;
+    //Lista que va a contener monedas Disponibles
+    private List<String> Cash = new ArrayList<>(List.of("USD", "ARS", "BRL", "COP"));
+    private Gson gson = new GsonBuilder()
+                            .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
+                            .create();
+
+    public String getUrl() {
+        return url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public Gson getGson() {
+        return gson;
+    }
+
+    public List<String> getCash() {
+        return Cash;
+    }
+
+    public Boolean verifyItems(String firstMoney, String secondMoney){
+        //Instanciar Monedas Disponibles
+        List<String> moneyList = getCash();
+        //Inicializar boolean en false
+        var available = false;
+
+        //Verificar Solicitud
+        try {
+            //Ver si las Monedas Solicitadas son Permitidas
+            available = moneyList.contains(firstMoney);
+            available = moneyList.contains(secondMoney);
+            //Retornar Resultado
+            return available;
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error improvisto: " + e.getMessage());
+        }
+        
+    }
+
+
+    public Double convertidor(Double amount, String from, String to){
+
+        //Verificar Monedas Solicitadas
+        Boolean next = verifyItems(from, to);
+        if(!next) throw new cashException(
+            """        
+            Moneda No Permitida.
+            Verifique el tipo de monedas Disponibles: \n
+            """ + getCash()
+        );
+
+        //Inicializamos la url con un setter
+        setUrl("https://v6.exchangerate-api.com/v6/07119e44d4beca5fa8c609c8/pair" + "/" + from  + "/" + to + "/" + amount);
+
+        //Instanciamos Objeto Cliente para Request
+        HttpClient client = HttpClient.newHttpClient();
+        //Declarar Request
+        HttpRequest request = HttpRequest.newBuilder()
+                                        //Obtencion de Url con un getter
+                                        .uri(URI.create(getUrl()))
+                                        .build();
+        try {
+            //Obtener Response
+            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            //Obtener Body del Response
+            String json = response.body();
+            //Procesar tipo de Dato
+            //Instanciar Objeto GSON
+            Gson gson = getGson();
+            //Convertir JSON en un Objeto
+            Mount result = gson.fromJson(json, Mount.class);
+            //Retornar Resultado
+            return result.conversion_result();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Error en la Solicitud: " + e.getMessage());
+        }
+        
+    }
+}
