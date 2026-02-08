@@ -36,11 +36,8 @@ public class history {
         return toCode;
     }
 
-
-    /*Arreglar return, falta detallar lo presentado en el CMD */
-
     @Override
     public String toString() {
-        return "Fecha: " + convertAt + " Monto: " + this.amount + " From: " + fromCode + " To: " + toCode;
+        return "Fecha: " + convertAt + "\nMonto Inicial: " + this.amount + " Moneda: " + fromCode + "\nConversion: " + this.result +" Moneda: " + toCode;
     }
 }

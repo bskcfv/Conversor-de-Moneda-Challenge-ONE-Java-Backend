@@ -11,7 +11,6 @@ public class cmd {
             1. Elegir por tu cuenta
             2. Dolar -> Peso Colombiano
             3. Peso Colombiano -> Dolar
-            5. Guardar Historial
             4. Ver Historial
             5. Salir
 

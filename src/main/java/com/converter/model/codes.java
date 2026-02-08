@@ -16,7 +16,7 @@ public class codes {
         return supported_codes;
     }
 
-    //Retornar Lista Simple
+    //Objetivo -> Retornar Lista Simple
     public List<String> availableCodes(){
         //Declarar Lista
         List<String> receptor = new ArrayList<>();
@@ -27,9 +27,7 @@ public class codes {
             //Agregar a la Lista que será retornada, los codes necesarios
             receptor.add(codes.get(0));
         }
-
-        
-
+        //Retornar Lista de String Simple
         return receptor;
     }
 }
